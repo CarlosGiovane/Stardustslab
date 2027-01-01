@@ -253,10 +253,10 @@ function novoAndar(){
   const ini = centro(op.ex+op.dx*2, op.ey+op.dy*2);
   J.x=ini.x; J.y=ini.y; J.inv=2; J.cd=0; J.efeito=0;
   maquinas=[];
-  const nm = Math.min(3+Math.floor((andar-1)/2),6);
+  const nm = Math.min(3+Math.floor((andar-1)/2),10);
   for(let i=0;i<nm;i++) maquinas.push({...sortearLonge(l,[ini,elevador,...maquinas],6), prog:0, pronta:false});
   criaturas=[];
-  const nc = Math.min((facil?1:2)+Math.floor((andar-1)/(facil?2:1.5)), facil?5:7);
+  const nc = Math.min((facil?1:2)+Math.floor((andar-1)/(facil?2:1.5)), facil?6:8);
   let seekerSpawnado = false;
   for(let i=0;i<nc;i++){
     let tipo = ['borrao','seeker','olhao'][(i+andar-1)%3];
