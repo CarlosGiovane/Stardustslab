@@ -241,7 +241,7 @@ function sortearLonge(lista, evitar, dist){
 let tipoAndar='lab'; // 'lab', 'descanso' ou 'kids'
 function novoAndar(){
   const r=Math.random();
-  tipoAndar = r<.25 ? 'descanso' : r<.45 ? 'kids' : 'lab';
+  tipoAndar = r<.25 ? 'descanso' : r<.60 ? 'kids' : 'lab';
   gerarMapa();
   const l = livres();
   // Elevador sempre no fundo (parede de cima), no centro
