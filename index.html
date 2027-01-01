@@ -1019,7 +1019,15 @@ function menu(){
     const b=document.createElement('button'); b.className='carta'+(i===escolhido?' sel':'');
     const c=document.createElement('canvas'); c.width=140; c.height=128;
     const x=c.getContext('2d'); x.scale(2,2);
-    if(!p.desbloqueado){ x.fillStyle='#2a1a4a'; x.fillRect(0,0,70,64); x.font='bold 28px system-ui'; x.textAlign='center'; x.fillStyle='#9a88c4'; x.fillText('🔒',35,42) }
+    if(!p.desbloqueado){
+      // Mostra sprite de frente se tiver, senão desenha placeholder
+      const dictLock = p.id==='minty'?MINTY_IMG:p.id==='stardust'?STARDUST_IMG:p.id==='pipoca'?PATCH_IMG:p.id==='wrippy'?WRIPPY_IMG:null;
+      const imgLock = dictLock?.['frente'];
+      if(imgLock&&imgLock.complete&&imgLock.naturalWidth){ const h=64,w=h*(imgLock.naturalWidth/imgLock.naturalHeight); x.globalAlpha=0.4; x.drawImage(imgLock,35-w/2,0,w,h); x.globalAlpha=1; }
+      else { x.fillStyle='#2a1a4a'; x.fillRect(0,0,70,64); }
+      // Cadeado por cima
+      x.font='bold 22px system-ui'; x.textAlign='center'; x.fillText('🔒',35,38);
+    }
     else if(p.id==='minty'||p.id==='stardust'||p.id==='pipoca'||p.id==='wrippy'){
       const dict=p.id==='minty'?MINTY_IMG:p.id==='stardust'?STARDUST_IMG:p.id==='wrippy'?WRIPPY_IMG:PATCH_IMG;
       const img=dict['frente'];
@@ -1029,7 +1037,7 @@ function menu(){
     c.style.cssText='width:70px;height:64px';
     b.append(c); const nomeExib2=p.id==='stardust'?'<span style="color:#8b0000;font-weight:bold">$tardust</span>':p.nome;
     const infoExib2=p.desbloqueado?'♥'.repeat(p.vidas)+'<br>'+p.desc:(p.reqDesc||'Personagem secreto');
-    b.insertAdjacentHTML('beforeend',`<b>${p.desbloqueado?nomeExib2:'???'}</b><small>${infoExib2}</small>`);
+    b.insertAdjacentHTML('beforeend',`<b>${p.desbloqueado?nomeExib2:nomeExib2}</b><small>${infoExib2}</small>`);
     b.onclick=()=>{
       if(!p.desbloqueado){
         if(p.senha) abrirSenha(i); // só abre senha se for personagem de senha
