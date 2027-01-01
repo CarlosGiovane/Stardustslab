@@ -844,7 +844,7 @@ function desenharMundo(W,H){
     const o=crias3d[i], u=o.userData;
     o.position.set(c.x/T,0,c.y/T);
     // Seeker: esconder modelo 3D (será desenhado como sprite 2D)
-    o.visible = c.tipo!=='seeker';
+    o.visible = c.tipo!=='seeker' && c.tipo!=='failedfur';
     const alvo = c.caca>0 ? J : (c.passo||c);
     if(c.para<=0 && Math.hypot(alvo.x-c.x,alvo.y-c.y)>2) o.rotation.y=Math.atan2(alvo.x-c.x,alvo.y-c.y);
     u.corpo.position.y=c.para>0?0:Math.abs(Math.sin(c.fase*5))*.08;
