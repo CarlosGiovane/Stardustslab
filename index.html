@@ -328,8 +328,7 @@ function atualizarCriatura(c,dt,panico){
   if(c.tipo==='bluey'){
     // Abraço ativo: jogador paralisado
     if(c.abraco>0){
-      c.abraco-=dt;
-      if(c.abraco<=0){ c.abraco=0; c.seguindo=true; J.preso=false; avisar('💙 ...'); }
+      if(Date.now()>=(c.abracoFim||0)){ c.abraco=0; c.seguindo=true; J.preso=false; avisar('💙 ...'); }
       return;
     }
     // Após abraço: segue sem atacar
@@ -350,7 +349,7 @@ function atualizarCriatura(c,dt,panico){
       }
       // Todos os Failed Furs eliminados: procura o jogador
       const dx=J.x-c.x, dy=J.y-c.y, d=Math.hypot(dx,dy);
-      if(d<24){ c.abraco=5; J.preso=true; avisar('💙 i-irmão...?'); return; }
+      if(d<24){ c.abraco=5; c.abracoFim=Date.now()+5000; J.preso=true; avisar('💙 i-irmão...?'); return; }
       c.x+=dx/d*160*dt; c.y+=dy/d*160*dt; return;
     }
   }
@@ -993,7 +992,7 @@ function desenharPainel(W,H){
       if(ABRACO_IMG.complete&&ABRACO_IMG.naturalWidth){
         const ha=T*1.6, wa=ha*(ABRACO_IMG.naturalWidth/ABRACO_IMG.naturalHeight);
         const pj=naTela(J.x,J.y,.7,W,H);
-        g.drawImage(ABRACO_IMG,pj.x-wa/2,pj.y-ha*.5,wa,ha);
+        g.drawImage(ABRACO_IMG,pj.x-wa/2+T*.5,pj.y-ha*.5-T*.5,wa,ha);
       }
     }
   });
