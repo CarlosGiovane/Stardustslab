@@ -30,9 +30,9 @@
   .guia{max-width:560px;width:100%;text-align:left;background:#35265c;border-radius:18px;padding:6px 20px 16px;margin:12px 0;line-height:1.5;flex:none}
   .guia h3{color:#ffd166;margin:14px 0 4px;font-size:19px}
   .guia ul,.guia ol{padding-left:22px}
-  #bDuvida{display:none;position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:46px;height:46px;border-radius:50%;border:2px solid #fff8;background:#5b7cfacc;font-size:20px;cursor:pointer}
+  #bDuvida{display:none;position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:46px;height:46px;border-radius:50%;border:2px solid #fff8;background:#5b7cfacc;font-size:20px;cursor:pointer}
   #bPausaJogo{display:none;position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:2px solid #fff8;background:#333a;font-size:22px;cursor:pointer;z-index:10}
-  #toque{display:none;position:fixed;z-index:2;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));gap:10px;align-items:flex-end;flex-direction:row}
+  #toque{display:none;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));gap:10px;align-items:flex-end;flex-direction:row}
   #bCorrerWrap{display:none}
   #toque button{border-radius:50%;border:3px solid #fff8;color:#fff;font:bold 13px system-ui;touch-action:none}
   #toque #bAcao{width:82px;height:82px;background:#ef5d8fcc}
@@ -182,7 +182,8 @@ const ITENS = [
   {nome:'🫧 Escudo', preco:65, desc:'Protege de 1 susto', pode:()=>!J.escudo, usa:()=>J.escudo=true},
 ];
 
-let escolhido = PERSONAGENS.findIndex(p=>p.inicial), facil = true, somLigado = true, estado = 'menu';
+let escolhido = 0, facil = true, somLigado = true, estado = 'menu';
+(()=>{ const d=lerDesbloq(); d.forEach(id=>{ const p=PERSONAGENS.find(p=>p.id===id); if(p) p.desbloqueado=true; }); })();
 let mapa, maquinas, criaturas, fichas, novelos, elevador, J, andar, tempo, aviso, avisoT, particulas, teste = null;
 
 /* ---------- salvar ---------- */
@@ -192,7 +193,6 @@ const lerFE = () => { try { return +localStorage.getItem('pisca-fe') || 0 } catc
 const gravarFE = v => { try { localStorage.setItem('pisca-fe', v) } catch {} };
 const lerDesbloq = () => { try { return JSON.parse(localStorage.getItem('pisca-desbloq')||'[]') } catch { return [] } };
 const gravarDesbloq = v => { try { localStorage.setItem('pisca-desbloq', JSON.stringify(v)) } catch {} };
-(()=>{ const d=lerDesbloq(); d.forEach(id=>{ const p=PERSONAGENS.find(p=>p.id===id); if(p) p.desbloqueado=true; }); })();
 const lerProg = () => { try { return JSON.parse(localStorage.getItem('pisca-prog')||'{}') } catch { return {} } };
 const gravarProg = v => { try { localStorage.setItem('pisca-prog', JSON.stringify(v)) } catch {} };
 let feGlobal = lerFE();
