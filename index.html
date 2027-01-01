@@ -241,7 +241,7 @@ function sortearLonge(lista, evitar, dist){
 let tipoAndar='lab'; // 'lab', 'descanso', 'kids' ou 'cozinha'
 function novoAndar(){
   const r=Math.random();
-  tipoAndar = r<.20 ? 'descanso' : r<.40 ? 'kids' : r<.60 ? 'cozinha' : 'lab';
+  tipoAndar = r<.25 ? 'descanso' : r<.50 ? 'kids' : r<.75 ? 'cozinha' : 'lab';
   gerarMapa();
   const l = livres();
   // Elevador sempre no fundo (parede de cima), no centro
@@ -971,19 +971,29 @@ function montarNivel(){
       const bx=x+.5, bz=y+.5;
       const cor=coresB[idx%coresB.length];
       if(idx%3===0){
-        // Bloco de brinquedo colorido
-        peca(nivel,caixa(.7,.7,.7),mat(cor,{roughness:.7}),bx,.35,bz);
+        // Mesa redonda colorida em cima do bloco
+        const mMesa=mat(cor,{roughness:.6});
+        peca(nivel,new THREE.CylinderGeometry(.45,.45,.06,16),mMesa,bx,.56,bz);
+        peca(nivel,cil(.05,.05,.5),mat('#9e9e9e'),bx,.3,bz);
+        peca(nivel,caixa(.7,.45,.7),mat('#e0e0e0',{roughness:.8}),bx,.22,bz);
+        // cadeirinhas
+        for(let k=0;k<4;k++){
+          const a=k/4*Math.PI*2, cx=bx+Math.cos(a)*.6, cz=bz+Math.sin(a)*.6;
+          peca(nivel,new THREE.CylinderGeometry(.15,.15,.04,8),mMesa,cx,.45,cz);
+        }
       } else if(idx%3===1){
-        // Estante de grade colorida
+        // Estante de grade colorida em cima do bloco
         const mEst=mat(cor,{roughness:.8});
+        peca(nivel,caixa(.8,.45,.8),mat('#e0e0e0',{roughness:.8}),bx,.22,bz);
         peca(nivel,caixa(.7,.05,.6),mEst,bx,.5,bz);
         peca(nivel,caixa(.7,.05,.6),mEst,bx,.25,bz);
         peca(nivel,cil(.04,.04,.5),mEst,bx-.3,.25,bz);
         peca(nivel,cil(.04,.04,.5),mEst,bx+.3,.25,bz);
       } else {
-        // Caixinha pequena de brinquedo
-        peca(nivel,caixa(.5,.5,.5),mat(cor,{roughness:.6}),bx,.25,bz);
-        peca(nivel,esfera(.1),mat('#fff',{roughness:.5}),bx,.55,bz);
+        // Caixinha de brinquedo colorida em cima do bloco
+        peca(nivel,caixa(.8,.45,.8),mat('#e0e0e0',{roughness:.8}),bx,.22,bz);
+        peca(nivel,caixa(.5,.4,.5),mat(cor,{roughness:.6}),bx,.62,bz);
+        peca(nivel,esfera(.1),mat('#fff',{roughness:.5}),bx,.87,bz);
       }
     });
   } else {
