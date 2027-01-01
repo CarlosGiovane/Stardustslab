@@ -238,10 +238,10 @@ function sortearLonge(lista, evitar, dist){
   return centro(...lista[al(lista.length)]);
 }
 
-let tipoAndar='lab'; // 'lab', 'descanso' ou 'kids'
+let tipoAndar='lab'; // 'lab', 'descanso', 'kids' ou 'cozinha'
 function novoAndar(){
   const r=Math.random();
-  tipoAndar = r<.25 ? 'descanso' : r<.60 ? 'kids' : 'lab';
+  tipoAndar = r<.20 ? 'descanso' : r<.40 ? 'kids' : r<.60 ? 'cozinha' : 'lab';
   gerarMapa();
   const l = livres();
   // Elevador sempre no fundo (parede de cima), no centro
@@ -674,6 +674,13 @@ function texturaChao(tipo){
     // listras de grama
     x.strokeStyle='#388e3c'; x.lineWidth=1;
     for(let i=0;i<64;i+=8){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,64); x.stroke(); }
+  } else if(tipo==='cozinha'){
+    // azulejo preto e branco de cozinha
+    x.fillStyle='#ffffff'; x.fillRect(0,0,64,64);
+    x.fillStyle='#212121'; x.fillRect(0,0,32,32); x.fillRect(32,32,32,32);
+    x.strokeStyle='#9e9e9e'; x.lineWidth=1;
+    x.strokeRect(0,0,32,32); x.strokeRect(32,0,32,32);
+    x.strokeRect(0,32,32,32); x.strokeRect(32,32,32,32);
   } else if(tipo==='kids'){
     // tapete colorido quadriculado — azul, rosa, amarelo, verde
     const cores=['#f48fb1','#81d4fa','#fff176','#a5d6a7'];
@@ -708,6 +715,11 @@ function montarNivel(){
     cena.fog=new THREE.Fog('#2d4a1e',14,28);
     matChao.map=texturaChao('descanso'); matChao.map.needsUpdate=true;
     matParede.color.set('#8d6e3f'); matTampa.color.set('#a5845a');
+  } else if(tipoAndar==='cozinha'){
+    cena.background=new THREE.Color('#fff8e1');
+    cena.fog=new THREE.Fog('#fff8e1',14,28);
+    matChao.map=texturaChao('cozinha'); matChao.map.needsUpdate=true;
+    matParede.color.set('#f5f5f5'); matTampa.color.set('#e0e0e0');
   } else if(tipoAndar==='kids'){
     cena.background=new THREE.Color('#ffe0f0'); // rosa clarinho
     cena.fog=new THREE.Fog('#ffe0f0',14,28);
@@ -882,6 +894,68 @@ function montarNivel(){
           peca(nivel,caixa(.14,.1,.1),mat(['#fff9c4','#e3f2fd','#fce4ec'][Math.floor(Math.random()*3)]),bx+(Math.random()*.3-.15),py+.07,bz);
       }
     });
+  } else if(tipoAndar==='cozinha'){
+    // Cozinha: fogão, geladeira, balcões, comidas
+    const mBanc=mat('#e0e0e0',{metalness:.3,roughness:.4});
+    const mFogao=mat('#424242',{metalness:.5,roughness:.3});
+    const mGelad=mat('#b0bec5',{metalness:.6,roughness:.2});
+    const bordaC=blocos.filter(([x,y])=>x===0||y===0||x===COLS-1||y===LINS-1);
+    const interiorC=blocos.filter(([x,y])=>x>0&&y>0&&x<COLS-1&&y<LINS-1);
+    for(const [geo,m,alt] of [[geoParede,matParede,.225],[geoTampa,matTampa,.5]]){
+      if(!bordaC.length) continue;
+      const inst=new THREE.InstancedMesh(geo,m,bordaC.length), o=new THREE.Matrix4();
+      bordaC.forEach(([x,y],i)=>inst.setMatrixAt(i,o.makeTranslation(x+.5,alt,y+.5)));
+      inst.castShadow=inst.receiveShadow=true; nivel.add(inst);
+    }
+    interiorC.forEach(([x,y],idx)=>{
+      const bx=x+.5, bz=y+.5;
+      if(idx%4===0){
+        // Fogão com bocas
+        peca(nivel,caixa(.8,.5,.7),mFogao,bx,.25,bz);
+        peca(nivel,caixa(.75,.02,.65),mat('#616161'),bx,.51,bz);
+        for(let i=0;i<4;i++){
+          const ox=(i%2-.5)*.25, oz=(Math.floor(i/2)-.5)*.2;
+          peca(nivel,new THREE.CylinderGeometry(.08,.08,.03,8),mat('#222'),bx+ox,.54,bz+oz);
+          peca(nivel,new THREE.TorusGeometry(.06,.015,6,8),mat('#ff5722',{emissive:'#e64a19',emissiveIntensity:.3}),bx+ox,.56,bz+oz);
+        }
+      } else if(idx%4===1){
+        // Geladeira
+        peca(nivel,caixa(.6,.9,.5),mGelad,bx,.45,bz);
+        peca(nivel,caixa(.55,.4,.45),mat('#cfd8dc'),bx,.25,bz);
+        peca(nivel,caixa(.55,.45,.45),mat('#eceff1'),bx,.7,bz);
+        peca(nivel,caixa(.04,.04,.04),mat('#9e9e9e'),bx+.25,.5,bz+.23);
+      } else if(idx%4===2){
+        // Balcão com comida em cima
+        peca(nivel,caixa(.8,.4,.7),mBanc,bx,.2,bz);
+        peca(nivel,caixa(.75,.03,.65),mat('#ffffff'),bx,.41,bz);
+        // comida aleatória
+        const tipo=['cookie','bolo','hamburguer'][idx%3];
+        if(tipo==='cookie'){
+          peca(nivel,new THREE.CylinderGeometry(.12,.12,.03,8),mat('#8d6e3f'),bx,.45,bz);
+          peca(nivel,esfera(.03),mat('#5d4037'),bx+.04,.47,bz-.03);
+          peca(nivel,esfera(.03),mat('#5d4037'),bx-.05,.47,bz+.04);
+        } else if(tipo==='bolo'){
+          peca(nivel,new THREE.CylinderGeometry(.15,.15,.18,10),mat('#f8bbd0'),bx,.5,bz);
+          peca(nivel,new THREE.CylinderGeometry(.14,.14,.04,10),mat('#e91e63'),bx,.6,bz);
+          peca(nivel,cil(.01,.01,.1),mat('#ff5722'),bx,.65,bz);
+        } else {
+          peca(nivel,new THREE.CylinderGeometry(.13,.14,.05,8),mat('#f9a825'),bx,.46,bz); // pão
+          peca(nivel,caixa(.2,.04,.2),mat('#4caf50'),bx,.52,bz); // alface
+          peca(nivel,new THREE.CylinderGeometry(.12,.12,.04,8),mat('#8d6e3f'),bx,.57,bz); // carne
+          peca(nivel,new THREE.CylinderGeometry(.13,.14,.05,8),mat('#f9a825'),bx,.62,bz); // pão
+        }
+      } else {
+        // Balcão simples
+        peca(nivel,caixa(.8,.4,.7),mBanc,bx,.2,bz);
+        peca(nivel,caixa(.75,.03,.65),mat('#ffffff'),bx,.41,bz);
+      }
+    });
+    // Lâmpadas de cozinha
+    const mlamp=mat('#fff9c4',{emissive:'#fff176',emissiveIntensity:.8});
+    for(let i=0;i<4;i++){
+      const lx=3+i*(COLS/4);
+      peca(nivel,caixa(.6,.06,.3),mlamp,lx,2.8,LINS/2);
+    }
   } else if(tipoAndar==='kids'){
     // Fur Kids Zone: bordas coloridas, interior = blocos de brinquedo e estantes
     const coresB=['#ef5350','#42a5f5','#ffee58','#66bb6a','#ab47bc'];
