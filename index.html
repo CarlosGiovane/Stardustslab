@@ -374,7 +374,7 @@ function usarPoder(){
     J.novelos-=20; J.vidas++; brilho(J.x,J.y,'#ff6b8a',30); melodia([523,659,784]); avisar('+1 vida! (-20 FE)');
   }
   else if(J.id==='minty'){ usarDash() }
-  else if(J.id==='wrippy'){ const m=maquinaPerto(); if(!m){ avisar('Chegue perto de uma máquina!'); return } m.prog=Math.min(1,m.prog+.4); brilho(m.x,m.y,'#f5c89a',30) }
+  else if(J.id==='wrippy'){ avisar('Não tem! A Wrippy tem habilidade passiva.'); return; }
   else if(J.id==='stardust'){ const m=maquinaPerto(); if(!m){ avisar('Chegue perto de uma máquina!'); return; } m.prog=1; brilho(m.x,m.y,'#bf00ff',40); melodia([880,1175,1568]); avisar('Instakill! Máquina completa! ⭐'); }
   else { J.efeito=2.5 }
   J.cd=J.recarga; melodia([440,660,880]);
