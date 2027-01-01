@@ -259,10 +259,10 @@ function novoAndar(){
   const nc = Math.min((facil?1:2)+Math.floor((andar-1)/(facil?2:1.5)), facil?6:8);
   let seekerSpawnado = false;
   for(let i=0;i<nc;i++){
-    let tipo = ['failedfur','seeker','olhao'][(i+andar-1)%3];
+    let tipo = ['failedfur','seeker','failedfur'][(i+andar-1)%3];
     // Seeker aparece no máximo 1x por andar, e só a partir do andar 4
     if(tipo==='seeker'){
-      if(seekerSpawnado || andar<4){ tipo = Math.random()<.5?'failedfur':'olhao'; }
+      if(seekerSpawnado || andar<4){ tipo = 'failedfur'; }
       else { seekerSpawnado = true; }
     }
     criaturas.push({...sortearLonge(l,[ini,...criaturas],18), tipo, alvo:null, caca:0, para:0, passo:null, fase:Math.random()*9, escutaTimer:5+Math.random()*5});
