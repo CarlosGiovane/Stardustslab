@@ -179,7 +179,7 @@ const ITENS = [
   {nome:'🍩 Bolinho', preco:60, desc:'Recupera 1 ❤', pode:()=>J.vidas<J.max, usa:()=>J.vidas++},
   {nome:'👟 Tênis', preco:45, desc:'Velocidade +8% (3x)', pode:()=>J.tenis<3, usa:()=>{J.tenis++;J.vel*=1.08}},
   {nome:'🔑 Chave', preco:55, desc:'Conserto +20% (3x)', pode:()=>J.chaves<3, usa:()=>{J.chaves++;J.conserto*=1.2}},
-  {nome:'🫧 Escudo', preco:65, desc:'Protege de 1 susto', pode:()=>!J.escudo, usa:()=>J.escudo=true},
+  {nome:'🫧 Escudo', preco:65, desc:'Protege de 1 ataque', pode:()=>!J.escudo, usa:()=>J.escudo=true},
 ];
 
 let escolhido = PERSONAGENS.findIndex(p=>p.inicial), facil = true, somLigado = true, estado = 'menu';
@@ -396,7 +396,7 @@ function machucar(){
   if(J.inv>0) return;
   J.inv=2.5; teste=null;
   if(J.escudo){ J.escudo=false; avisar('A bolha te protegeu!'); brilho(J.x,J.y,'#8fd3ff',30); bip(600,.3); return }
-  J.vidas--; bip(150,.5,'sawtooth',.12); avisar('Ai! Um susto!');
+  J.vidas--; bip(150,.5,'sawtooth',.12); avisar('Ai! Você foi atacado!');
   if(J.vidas<=0){
     estado='fim';
     const feitos=andar-1;
