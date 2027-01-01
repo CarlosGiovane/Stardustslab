@@ -342,15 +342,18 @@ function atualizarCriatura(c,dt,panico){
       if(d>60){ c.x+=dx/d*80*dt; c.y+=dy/d*80*dt; }
       return;
     }
-    // Com Reddy: caça Failed Furs primeiro
+    // Com Reddy: caça 1 Failed Fur ou Seeker (o mais próximo)
     if(J.id==='reddy'){
-      const ffs=criaturas.filter(o=>o!==c&&o.tipo==='failedfur');
-      if(ffs.length>0){
-        const alvo=ffs.reduce((a,b)=>Math.hypot(b.x-c.x,b.y-c.y)<Math.hypot(a.x-c.x,a.y-c.y)?b:a);
-        const dx=alvo.x-c.x, dy=alvo.y-c.y, d=Math.hypot(dx,dy);
-        if(d<20){ criaturas.splice(criaturas.indexOf(alvo),1); }
-        else { c.x+=dx/d*160*dt; c.y+=dy/d*160*dt; }
-        return;
+      if(!c.matou){
+        const alvos=criaturas.filter(o=>o!==c&&(o.tipo==='failedfur'||o.tipo==='seeker'));
+        if(alvos.length>0){
+          const alvo=alvos.reduce((a,b)=>Math.hypot(b.x-c.x,b.y-c.y)<Math.hypot(a.x-c.x,a.y-c.y)?b:a);
+          const dx=alvo.x-c.x, dy=alvo.y-c.y, d=Math.hypot(dx,dy);
+          if(d<20){ criaturas.splice(criaturas.indexOf(alvo),1); c.matou=true; }
+          else { c.x+=dx/d*160*dt; c.y+=dy/d*160*dt; }
+          return;
+        }
+        c.matou=true;
       }
       // Todos os Failed Furs eliminados: procura o jogador
       const dx=J.x-c.x, dy=J.y-c.y, d=Math.hypot(dx,dy);
