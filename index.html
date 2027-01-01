@@ -462,7 +462,11 @@ function atualizar(dt){
     J.conserto = J.vidas<=1 ? 0.9 : J.vidas<=2 ? 1.5 : 1.0;
     J.vel = J.vidas<=1 ? p.vel*1.3 : p.vel;
   }
-  if(criaturas&&criaturas.some(c=>c.abraco>0)){ return; } // Paralisado pelo abraço do Bluey
+  // Paralisado pelo abraço do Bluey — atualiza criaturas mas bloqueia movimento
+  if(criaturas&&criaturas.some(c=>c.abraco>0)){
+    for(const c of criaturas) if(c.tipo==='bluey') atualizarCriatura(c,dt,false);
+    return;
+  }
   let dx=((teclas.arrowright||teclas.d)?1:0)-((teclas.arrowleft||teclas.a)?1:0);
   let dy=((teclas.arrowdown||teclas.s)?1:0)-((teclas.arrowup||teclas.w)?1:0);
   if(joy){ const jx=joy.x-joy.ox, jy=joy.y-joy.oy, d=Math.hypot(jx,jy); if(d>10){ const f=Math.min(1,d/50); dx=jx/d*f; dy=jy/d*f } }
