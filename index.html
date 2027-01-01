@@ -173,7 +173,7 @@ const PERSONAGENS = [
   {id:'minty',   nome:'Mint-y',    cor:'#7ee8a2', vel:175, conserto:1,    vidas:3, habilidade:'Dash',  desc:'Veloz. Dash de 3 blocos na direção atual.', recarga:30, desbloqueado:false, precoFE:400, reqDesc:'400 FE + chegue no floor 5'},
   {id:'wrippy',  nome:'Wrippy',    cor:'#f5c89a', vel:155, conserto:1.0,  vidas:3, habilidade:'Passiva',   desc:'2 corações: extrai melhor. 1 coração: mais velocidade.',  recarga:0,  desbloqueado:true, inicial:true},
   {id:'foguete', nome:'Fofoguete', cor:'#ff9ec4', vel:192, conserto:.85,  vidas:2, habilidade:'Disparada', desc:'Muito veloz, mas frágil.', recarga:12, desbloqueado:false, precoFE:100, reqDesc:'100 FE'},
-  {id:'stardust',nome:'Stardust',  cor:'#6a3db8', vel:200, conserto:2.0,  vidas:1, habilidade:'InstaMake', desc:'Veloz e letal. Completa 1 máquina na hora.',  recarga:60, desbloqueado:false, senha:'2015'},
+  {id:'stardust',nome:'Stardust',  cor:'#6a3db8', vel:200, conserto:2.0,  vidas:1, habilidade:'InstaMake', desc:'Lethal, owner only.',  recarga:60, desbloqueado:false, senha:'2015'},
 ];
 const ITENS = [
   {nome:'🍩 Bolinho', preco:60, desc:'Recupera 1 ❤', pode:()=>J.vidas<J.max, usa:()=>J.vidas++},
