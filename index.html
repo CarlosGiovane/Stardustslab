@@ -1052,7 +1052,7 @@ function menu(){
     const x=c.getContext('2d'); x.scale(2,2);
     if(!p.desbloqueado){
       // Mostra sprite de frente se tiver, senão desenha placeholder
-      const dictLock = p.id==='minty'?MINTY_IMG:p.id==='stardust'?STARDUST_IMG:p.id==='pipoca'?PATCH_IMG:p.id==='wrippy'?WRIPPY_IMG:null;
+      const dictLock = p.id==='minty'?MINTY_IMG:p.id==='stardust'?STARDUST_IMG:p.id==='pipoca'?PATCH_IMG:p.id==='wrippy'?WRIPPY_IMG:p.id==='reddy'?REDDY_IMG:null;
       const imgLock = dictLock?.['frente'];
       if(imgLock&&imgLock.complete&&imgLock.naturalWidth){ const h=64,w=h*(imgLock.naturalWidth/imgLock.naturalHeight); x.globalAlpha=0.4; x.drawImage(imgLock,35-w/2,0,w,h); x.globalAlpha=1; }
       else { x.fillStyle='#2a1a4a'; x.fillRect(0,0,70,64); }
