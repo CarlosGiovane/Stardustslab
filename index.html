@@ -936,8 +936,8 @@ function desenharPainel(W,H){
     const bob=Math.abs(Math.sin(c.fase*6))*3;
     g.save();
     g.translate(p.x, p.y-h2*.85+bob);
-    if(dirDir){ g.drawImage(FAILEDFUR_IMG,-w2/2,0,w2,h2); }
-    else { g.scale(-1,1); g.drawImage(FAILEDFUR_IMG,-w2/2,0,w2,h2); }
+    if(dirDir){ g.scale(-1,1); g.drawImage(FAILEDFUR_IMG,-w2/2,0,w2,h2); }
+    else { g.drawImage(FAILEDFUR_IMG,-w2/2,0,w2,h2); }
     g.restore();
     if(c.caca>0){ texto('!',p.x,p.y-h2*.9,20,'center','#ff4d6d') }
   });
