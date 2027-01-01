@@ -170,7 +170,7 @@ const T = 48, COLS = 27, LINS = 21;
 
 const PERSONAGENS = [
   {id:'pipoca',  nome:'Patch',     cor:'#ffe08a', vel:148, conserto:1.3,  vidas:4, habilidade:'Cura',      desc:'Resistente. Cura 1 vida por 20 FE.', recarga:0, desbloqueado:false, precoFE:600, reqDesc:'600 FE + compre 3 itens na loja'},
-  {id:'minty',   nome:'Mint-y',    cor:'#7ee8a2', vel:175, conserto:1,    vidas:3, habilidade:'Dash',  desc:'Veloz. Dash de 3 blocos na direção atual.', recarga:30, desbloqueado:false, precoFE:800, reqDesc:'800 FE + chegue no andar 5'},
+  {id:'minty',   nome:'Mint-y',    cor:'#7ee8a2', vel:175, conserto:1,    vidas:3, habilidade:'Dash',  desc:'Veloz. Dash de 3 blocos na direção atual.', recarga:30, desbloqueado:false, precoFE:800, reqDesc:'800 FE + chegue no floor 5'},
   {id:'parafuso',nome:'Parafuso',  cor:'#8fd3ff', vel:150, conserto:1.45, vidas:3, habilidade:'Turbo',     desc:'Conserta rápido. Adianta a máquina atual.',  recarga:22, desbloqueado:true, inicial:true},
   {id:'foguete', nome:'Fofoguete', cor:'#ff9ec4', vel:192, conserto:.85,  vidas:2, habilidade:'Disparada', desc:'Muito veloz, mas frágil.', recarga:12, desbloqueado:false, precoFE:100, reqDesc:'100 FE'},
   {id:'stardust',nome:'Stardust',  cor:'#6a3db8', vel:200, conserto:2.0,  vidas:1, habilidade:'Instakill', desc:'Veloz e letal. Completa 1 máquina na hora.',  recarga:60, desbloqueado:false, senha:'2015'},
@@ -270,9 +270,9 @@ function novoAndar(){
   fichas=[];
   for(let i=0;i<18;i++) fichas.push(sortearLonge(l,[ini,...maquinas,...fichas],1));
   novelos=[];
-  for(let i=0;i<2;i++) novelos.push(sortearLonge(l,[ini,...maquinas,...fichas,...novelos],3));
+  for(let i=0;i<3;i++) novelos.push(sortearLonge(l,[ini,...maquinas,...fichas,...novelos],3));
   particulas=[]; teste=null; tempo=0;
-  avisar(tipoAndar==='descanso'?`Andar ${andar}: conserte ${nm} máquinas!`:`Andar ${andar}: conserte ${nm} máquinas!`);
+  avisar(tipoAndar==='descanso'?`Floor ${andar}: conserte ${nm} máquinas!`:`Floor ${andar}: conserte ${nm} máquinas!`);
 }
 
 function comecar(){
@@ -401,7 +401,7 @@ function machucar(){
     estado='fim';
     const feitos=andar-1;
     if(feitos>ler()) gravar(feitos);
-    $('fimTexto').textContent=`${J.nome} completou ${feitos} ${feitos===1?'andar':'andares'}. Melhor marca: ${Math.max(feitos,ler())}.`;
+    $('fimTexto').textContent=`${J.nome} completou ${feitos} ${feitos===1?'floor':'floors'}. Melhor marca: ${Math.max(feitos,ler())}.`;
     mostrar('tFim');
   }
 }
@@ -471,7 +471,7 @@ function atualizar(dt){
 
 function abrirLoja(){
   estado='loja'; melodia([523,784,1047,1319]);
-  $('lojaTitulo').textContent=`Andar ${andar} completo!`;
+  $('lojaTitulo').textContent=`Floor ${andar} completo!`;
   desenharLoja(); mostrar('tLoja');
 }
 function desenharLoja(){
@@ -943,7 +943,7 @@ function desenharPainel(W,H){
   ret(scorX,scorY,scorW*spct,scorH,6,scorCor);
   g.font='bold 11px system-ui'; g.textAlign='right'; g.fillStyle='#ffffffcc';
   g.fillText('STAMINA',W-14,scorY+scorH+12);
-  texto(`Andar ${andar}   ⚙ ${maquinas.filter(m=>m.pronta).length}/${maquinas.length}   🧶 ${J.novelos}`,12,56,16);
+  texto(`Floor ${andar}   ⚙ ${maquinas.filter(m=>m.pronta).length}/${maquinas.length}   🧶 ${J.novelos}`,12,56,16);
   texto(J.cd>0?`${J.habilidade}: ${Math.ceil(J.cd)}s`:`${J.habilidade}: pronto (Q)`,12,80,16,'left',J.cd>0?'#b9add8':'#7ee8a2');
   // Olho transparente do Seeker ouvindo
   if(criaturas&&criaturas.some(c=>c.tipo==='seeker'&&c.escuta)){
@@ -1009,7 +1009,7 @@ function abrirSenha(idx){ idxSenha=idx; $('inputSenha').value=''; $('erroSenha')
 function fecharSenha(){ $('modalSenha').style.display='none' }
 function menu(){
   estado='menu'; soltarTudo(); mostrar('tMenu');
-  try{ $('recorde').textContent=(ler()?`🏆 Melhor: ${ler()} andares  `:'') + `[💜 ${lerFE()}]`; }catch(e){}
+  try{ $('recorde').textContent=(ler()?`🏆 Melhor: ${ler()} floors  `:'') + `[💜 ${lerFE()}]`; }catch(e){}
   try{ $('personagens').replaceChildren(...PERSONAGENS.map((p,i)=>{
     const b=document.createElement('button'); b.className='carta'+(i===escolhido?' sel':'');
     const c=document.createElement('canvas'); c.width=140; c.height=128;
