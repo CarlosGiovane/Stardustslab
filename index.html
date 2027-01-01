@@ -238,9 +238,10 @@ function sortearLonge(lista, evitar, dist){
   return centro(...lista[al(lista.length)]);
 }
 
-let tipoAndar='lab'; // 'lab' ou 'descanso'
+let tipoAndar='lab'; // 'lab', 'descanso' ou 'kids'
 function novoAndar(){
-  tipoAndar = Math.random()<.35 ? 'descanso' : 'lab';
+  const r=Math.random();
+  tipoAndar = r<.25 ? 'descanso' : r<.45 ? 'kids' : 'lab';
   gerarMapa();
   const l = livres();
   // Elevador sempre no fundo (parede de cima), no centro
@@ -673,6 +674,15 @@ function texturaChao(tipo){
     // listras de grama
     x.strokeStyle='#388e3c'; x.lineWidth=1;
     for(let i=0;i<64;i+=8){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,64); x.stroke(); }
+  } else if(tipo==='kids'){
+    // tapete colorido quadriculado — azul, rosa, amarelo, verde
+    const cores=['#f48fb1','#81d4fa','#fff176','#a5d6a7'];
+    for(let i=0;i<2;i++) for(let j=0;j<2;j++){
+      x.fillStyle=cores[(i+j*2)%4]; x.fillRect(i*32,j*32,32,32);
+    }
+    x.strokeStyle='#ffffff'; x.lineWidth=2;
+    x.strokeRect(0,0,32,32); x.strokeRect(32,0,32,32);
+    x.strokeRect(0,32,32,32); x.strokeRect(32,32,32,32);
   } else {
     // azulejo de lab — branco frio com rejunte cinza
     x.fillStyle='#dce8f0'; x.fillRect(0,0,64,64);
@@ -694,15 +704,20 @@ function montarNivel(){
   feitoPara=maquinas; nivel.clear(); parts3d=[];
   // Definir visual por tipo de andar
   if(tipoAndar==='descanso'){
-    cena.background=new THREE.Color('#2d4a1e'); // verde escuro (interior)
+    cena.background=new THREE.Color('#2d4a1e');
     cena.fog=new THREE.Fog('#2d4a1e',14,28);
     matChao.map=texturaChao('descanso'); matChao.map.needsUpdate=true;
-    matParede.color.set('#8d6e3f'); matTampa.color.set('#a5845a'); // cercas de madeira
+    matParede.color.set('#8d6e3f'); matTampa.color.set('#a5845a');
+  } else if(tipoAndar==='kids'){
+    cena.background=new THREE.Color('#ffe0f0'); // rosa clarinho
+    cena.fog=new THREE.Fog('#ffe0f0',14,28);
+    matChao.map=texturaChao('kids'); matChao.map.needsUpdate=true;
+    matParede.color.set('#f48fb1'); matTampa.color.set('#f8bbd0'); // paredes rosa
   } else {
-    cena.background=new THREE.Color('#1a2a3a'); // lab escuro
+    cena.background=new THREE.Color('#1a2a3a');
     cena.fog=new THREE.Fog('#1a2a3a',13,26);
     matChao.map=texturaChao('lab'); matChao.map.needsUpdate=true;
-    matParede.color.set('#4a6070'); matTampa.color.set('#6a8898'); // paredes de azulejo
+    matParede.color.set('#4a6070'); matTampa.color.set('#6a8898');
   }
   const chao=new THREE.Mesh(geoChao,matChao); chao.rotation.x=-Math.PI/2; chao.position.set(COLS/2,0,LINS/2); chao.receiveShadow=true; nivel.add(chao);
   // Decoração extra por tipo
@@ -740,6 +755,56 @@ function montarNivel(){
       pano.position.set(px+.8,.02,pz+.8); nivel.add(pano);
     }
 
+  } else if(tipoAndar==='kids'){
+    // Fur Kids Zone: mesas redondas coloridas, TVs, tapetes
+    const coresKids=['#f44336','#2196f3','#ffeb3b','#4caf50','#9c27b0'];
+    // Mesas redondas com cadeirinhas
+    for(let i=0;i<6;i++){
+      let mx,mz,tent=0;
+      do{ mx=2+Math.random()*(COLS-4); mz=2+Math.random()*(LINS-4); tent++; }
+      while(mapa[Math.floor(mz)][Math.floor(mx)] && tent<30);
+      if(tent>=30) continue;
+      const cor=coresKids[i%coresKids.length];
+      const mMesa=mat(cor,{roughness:.6});
+      peca(nivel,new THREE.CylinderGeometry(.5,.5,.06,16),mMesa,mx,.5,mz);
+      peca(nivel,cil(.05,.05,.5),mat('#9e9e9e'),mx,.25,mz);
+      // cadeirinhas ao redor
+      for(let k=0;k<4;k++){
+        const a=k/4*Math.PI*2, cx=mx+Math.cos(a)*.7, cz=mz+Math.sin(a)*.7;
+        peca(nivel,new THREE.CylinderGeometry(.18,.18,.05,8),mMesa,cx,.4,cz);
+        peca(nivel,cil(.03,.03,.35),mat('#9e9e9e'),cx,.2,cz);
+      }
+    }
+    // TVs na parede
+    const mTv=mat('#212121',{roughness:.5}), mTela=mat('#b3e5fc',{emissive:'#81d4fa',emissiveIntensity:.4});
+    for(let i=0;i<3;i++){
+      const tx=3+i*(COLS/3), tz=1;
+      if(mapa[Math.floor(tz)][Math.floor(tx)]) continue;
+      peca(nivel,caixa(.8,.6,.08),mTv,tx,1.4,tz+.5);
+      peca(nivel,caixa(.65,.45,.02),mTela,tx,1.4,tz+.46);
+    }
+    // Tapetes coloridos no chão
+    for(let i=0;i<4;i++){
+      let px,pz,tent=0;
+      do{ px=2+Math.random()*(COLS-4); pz=2+Math.random()*(LINS-4); tent++; }
+      while(mapa[Math.floor(pz)][Math.floor(px)] && tent<30);
+      if(tent>=30) continue;
+      const cor=coresKids[(i+2)%coresKids.length];
+      const ct=document.createElement('canvas'); ct.width=ct.height=64;
+      const xt=ct.getContext('2d');
+      xt.fillStyle=cor; xt.fillRect(0,0,64,64);
+      xt.fillStyle='#ffffff'; xt.globalAlpha=.3;
+      for(let s=0;s<64;s+=12){ xt.beginPath(); xt.arc(32,32,s/2,0,Math.PI*2); xt.stroke(); }
+      const tex=new THREE.CanvasTexture(ct); tex.colorSpace=THREE.SRGBColorSpace;
+      const pano=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.8),new THREE.MeshStandardMaterial({map:tex,roughness:.9}));
+      pano.rotation.x=-Math.PI/2; pano.position.set(px,.02,pz); nivel.add(pano);
+    }
+    // Luzinhas coloridas no teto
+    const mluz=mat('#fff9c4',{emissive:'#fff176',emissiveIntensity:1});
+    for(let i=0;i<8;i++){
+      const lx=2+Math.random()*(COLS-4), lz=2+Math.random()*(LINS-4);
+      peca(nivel,esfera(.08),mat(coresKids[i%5],{emissive:coresKids[i%5],emissiveIntensity:.8}),lx,2.7,lz);
+    }
   } else {
     // Lab: lâmpadas fluorescentes no teto
     const mlamp=mat('#e0f7fa',{emissive:'#b2ebf2',emissiveIntensity:.6});
@@ -815,6 +880,36 @@ function montarNivel(){
         // objetos nas prateleiras
         for(const py of [.2,.5]) if(Math.random()>.4)
           peca(nivel,caixa(.14,.1,.1),mat(['#fff9c4','#e3f2fd','#fce4ec'][Math.floor(Math.random()*3)]),bx+(Math.random()*.3-.15),py+.07,bz);
+      }
+    });
+  } else if(tipoAndar==='kids'){
+    // Fur Kids Zone: bordas coloridas, interior = blocos de brinquedo e estantes
+    const coresB=['#ef5350','#42a5f5','#ffee58','#66bb6a','#ab47bc'];
+    const bordaK=blocos.filter(([x,y])=>x===0||y===0||x===COLS-1||y===LINS-1);
+    const interiorK=blocos.filter(([x,y])=>x>0&&y>0&&x<COLS-1&&y<LINS-1);
+    for(const [geo,m,alt] of [[geoParede,matParede,.225],[geoTampa,matTampa,.5]]){
+      if(!bordaK.length) continue;
+      const inst=new THREE.InstancedMesh(geo,m,bordaK.length), o=new THREE.Matrix4();
+      bordaK.forEach(([x,y],i)=>inst.setMatrixAt(i,o.makeTranslation(x+.5,alt,y+.5)));
+      inst.castShadow=inst.receiveShadow=true; nivel.add(inst);
+    }
+    interiorK.forEach(([x,y],idx)=>{
+      const bx=x+.5, bz=y+.5;
+      const cor=coresB[idx%coresB.length];
+      if(idx%3===0){
+        // Bloco de brinquedo colorido
+        peca(nivel,caixa(.7,.7,.7),mat(cor,{roughness:.7}),bx,.35,bz);
+      } else if(idx%3===1){
+        // Estante de grade colorida
+        const mEst=mat(cor,{roughness:.8});
+        peca(nivel,caixa(.7,.05,.6),mEst,bx,.5,bz);
+        peca(nivel,caixa(.7,.05,.6),mEst,bx,.25,bz);
+        peca(nivel,cil(.04,.04,.5),mEst,bx-.3,.25,bz);
+        peca(nivel,cil(.04,.04,.5),mEst,bx+.3,.25,bz);
+      } else {
+        // Caixinha pequena de brinquedo
+        peca(nivel,caixa(.5,.5,.5),mat(cor,{roughness:.6}),bx,.25,bz);
+        peca(nivel,esfera(.1),mat('#fff',{roughness:.5}),bx,.55,bz);
       }
     });
   } else {
