@@ -1041,11 +1041,45 @@ function menu(){
     b.insertAdjacentHTML('beforeend',`<b>${p.desbloqueado?nomeExib2:nomeExib2}</b><small>${infoExib2}</small>`);
     b.onclick=()=>{
       if(!p.desbloqueado){
-        if(p.senha) abrirSenha(i); // só abre senha se for personagem de senha
-        else avisar(p.reqDesc||'Requisitos não cumpridos!');
+        if(p.senha){ abrirSenha(i); return; }
+        if(!p.precoFE){ avisar('Personagem secreto!'); return; }
+        // Mostra botão de compra
+        const jatem = document.getElementById('btnComprar');
+        if(jatem) jatem.remove();
+        const btn = document.createElement('button');
+        btn.id = 'btnComprar';
+        btn.className = 'botao';
+        btn.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:999;font-size:18px;padding:14px 28px;background:#ffd166;color:#1d1433;box-shadow:0 5px 0 #b5943a';
+        btn.textContent = `Comprar ${p.nome}? (${p.precoFE} FE)`;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          btn.remove();
+          // Verifica requisitos
+          const prog = lerProg();
+          let ok = feGlobal >= p.precoFE;
+          if(p.id==='minty') ok = ok && (prog.maxAndar||0) >= 5;
+          if(p.id==='pipoca') ok = ok && (prog.comprasLoja||0) >= 3;
+          if(!ok){
+            if(feGlobal < p.precoFE) avisar(`FE insuficiente! Você tem ${feGlobal} FE.`);
+            else avisar(`Requisitos não cumpridos: ${p.reqDesc}`);
+            return;
+          }
+          const desbloq = lerDesbloq();
+          desbloq.push(p.id); p.desbloqueado=true;
+          gravarDesbloq(desbloq);
+          feGlobal -= p.precoFE; gravarFE(feGlobal);
+          escolhido = i;
+          melodia([523,659,784,1047]);
+          avisar(`${p.nome} desbloqueado! 🎉`);
+          menu();
+        };
+        document.body.appendChild(btn);
+        // Toque fora remove o botão
+        setTimeout(()=>{ document.addEventListener('pointerdown', function rem(ev){ if(ev.target!==btn){btn.remove(); document.removeEventListener('pointerdown',rem);} }); }, 100);
         return;
       }
-      escolhido=i; bip(700,.1); menu();
+      escolhido=i; bip(700,.1);
+      document.querySelectorAll('.carta').forEach((c,j)=>c.classList.toggle('sel',j===i));
     };
     return b;
   })); } catch(e){ console.warn('menu cartas erro:',e); }
