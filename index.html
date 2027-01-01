@@ -519,7 +519,7 @@ function atualizar(dt){
   const panico=maquinas.every(a=>a.pronta);
   for(const c of criaturas){
     atualizarCriatura(c,dt,panico);
-    if(c.para<=0 && !(J.id==='minty'&&J.efeito>0) && Math.hypot(c.x-J.x,c.y-J.y)<28) machucar();
+    if(c.para<=0 && !(J.id==='minty'&&J.efeito>0) && !(c.tipo==='bluey'&&(c.abraco>0||c.seguindo)) && Math.hypot(c.x-J.x,c.y-J.y)<28) machucar();
   }
   particulas=particulas.filter(p=>(p.t-=dt)>0);
   particulas.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt});
