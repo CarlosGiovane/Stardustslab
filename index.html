@@ -328,7 +328,7 @@ function atualizarCriatura(c,dt,panico){
   if(c.tipo==='bluey'){
     // Abraço ativo: jogador paralisado
     if(c.abraco>0){
-      if(Date.now()>=(c.abracoFim||0)){ c.abraco=0; c.seguindo=true; J.preso=false; avisar('💙 ...'); }
+      if(Date.now()>=(c.abracoFim||0)){ c.abraco=0; c.seguindo=true; J.preso=false; avisar('💙 aí não me desculpa! Aqui, um bolinho..'); if(J.vidas<J.max) J.vidas++; brilho(J.x,J.y,'#60b4ff',30); }
       return;
     }
     // Após abraço: segue sem atacar
