@@ -396,7 +396,12 @@ function machucar(){
   if(J.inv>0) return;
   J.inv=2.5; teste=null;
   if(J.escudo){ J.escudo=false; avisar('A bolha te protegeu!'); brilho(J.x,J.y,'#8fd3ff',30); bip(600,.3); return }
-  J.vidas--; bip(150,.5,'sawtooth',.12); avisar('Ai! Você foi atacado!');
+  J.vidas--; bip(150,.5,'sawtooth',.12);
+  // Seeker: 10% de chance de reconhecer a Shak
+  const atacante = criaturas.find(c=>Math.hypot(c.x-J.x,c.y-J.y)<J.r+18);
+  if(atacante&&atacante.tipo==='seeker'&&Math.random()<0.10) avisar('s-shak..? é você?..');
+  else if(atacante&&atacante.tipo==='seeker') avisar('Ai! The Seeker arranhou!');
+  else avisar('Ai! Você foi atacado!');
   if(J.vidas<=0){
     estado='fim';
     const feitos=andar-1;
