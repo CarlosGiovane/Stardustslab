@@ -278,11 +278,6 @@ function novoAndar(){
 function comecar(){
   const p=PERSONAGENS[escolhido];
   const staminaMax = p.id==='foguete'?80: p.id==='minty'?120: p.id==='stardust'?90: p.id==='pipoca'?110: 100;
-  // Wrippy passiva: 2 corações = conserto bônus, 1 coração = velocidade bônus
-  if(J.id==='wrippy'){
-    J.conserto = J.vidas<=1 ? 0.9 : J.vidas<=2 ? 1.5 : 1.0;
-    J.vel = J.vidas<=1 ? p.vel*1.3 : p.vel;
-  }
   J={...p, max:p.vidas, fichas:0, novelos:0, tenis:0, chaves:0, escudo:false, ang:1, stamina:staminaMax, staminaMax, staminaEsgotada:false};
   andar=1; novoAndar(); mostrar(null); estado='jogando';
   melodia([523,659,784]);
@@ -413,6 +408,12 @@ function machucar(){
 
 function atualizar(dt){
   tempo+=dt; avisoT-=dt; J.inv-=dt; J.cd-=dt; J.efeito-=dt;
+  // Wrippy passiva: ajusta stats baseado em vidas
+  if(J.id==='wrippy'){
+    const p=PERSONAGENS[escolhido];
+    J.conserto = J.vidas<=1 ? 0.9 : J.vidas<=2 ? 1.5 : 1.0;
+    J.vel = J.vidas<=1 ? p.vel*1.3 : p.vel;
+  }
   let dx=((teclas.arrowright||teclas.d)?1:0)-((teclas.arrowleft||teclas.a)?1:0);
   let dy=((teclas.arrowdown||teclas.s)?1:0)-((teclas.arrowup||teclas.w)?1:0);
   if(joy){ const jx=joy.x-joy.ox, jy=joy.y-joy.oy, d=Math.hypot(jx,jy); if(d>10){ const f=Math.min(1,d/50); dx=jx/d*f; dy=jy/d*f } }
