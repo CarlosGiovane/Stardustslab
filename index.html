@@ -329,7 +329,7 @@ function atualizarCriatura(c,dt,panico){
     // Abraço ativo: jogador paralisado
     if(c.abraco>0){
       c.abraco-=dt;
-      if(c.abraco<=0){ c.seguindo=true; avisar('💙 ...'); }
+      if(c.abraco<=0){ c.abraco=0; c.seguindo=true; J.preso=false; avisar('💙 ...'); }
       return;
     }
     // Após abraço: segue sem atacar
@@ -987,12 +987,10 @@ function desenharPainel(W,H){
     if(c.abraco>0){
       // Sprite de abraço — cobre o jogador
       if(ABRACO_IMG.complete&&ABRACO_IMG.naturalWidth){
-        const ha=T*2.5, wa=ha*(ABRACO_IMG.naturalWidth/ABRACO_IMG.naturalHeight);
+        const ha=T*1.6, wa=ha*(ABRACO_IMG.naturalWidth/ABRACO_IMG.naturalHeight);
         const pj=naTela(J.x,J.y,.7,W,H);
-        g.drawImage(ABRACO_IMG,pj.x-wa/2,pj.y-ha*.9,wa,ha);
+        g.drawImage(ABRACO_IMG,pj.x-wa/2,pj.y-ha*.5,wa,ha);
       }
-      // Timer do abraço
-      texto(`💙 ${Math.ceil(c.abraco)}s`,p.x,p.y-h2,16,'center','#60b4ff');
     }
   });
   // Failed Furs como sprites 2D
