@@ -243,16 +243,8 @@ function novoAndar(){
   tipoAndar = Math.random()<.35 ? 'descanso' : 'lab';
   gerarMapa();
   const l = livres();
-  // Elevador em posição variada — escolhe uma borda e limpa células ao redor
-  const bordaOpcoes = [
-    {ex:Math.floor(COLS/2), ey:1,        dx:0,  dy:1},  // parede de cima, jogador vai pra baixo
-    {ex:Math.floor(COLS/2), ey:LINS-2,   dx:0,  dy:-1}, // parede de baixo, jogador vai pra cima
-    {ex:1,                  ey:Math.floor(LINS/2), dx:1, dy:0},  // parede esquerda
-    {ex:COLS-2,             ey:Math.floor(LINS/2), dx:-1,dy:0},  // parede direita
-    {ex:Math.floor(COLS/3), ey:1,        dx:0,  dy:1},
-    {ex:Math.floor(COLS*2/3),ey:1,       dx:0,  dy:1},
-  ];
-  const op = bordaOpcoes[Math.floor(Math.random()*bordaOpcoes.length)];
+  // Elevador sempre no fundo (parede de cima), no centro
+  const op = {ex:Math.floor(COLS/2), ey:1, dx:0, dy:1};
   // Limpar célula do elevador e as 2 células à frente dele no mapa
   for(let i=0;i<=2;i++) if(op.ey+op.dy*i>=0&&op.ey+op.dy*i<LINS&&op.ex+op.dx*i>=0&&op.ex+op.dx*i<COLS)
     mapa[op.ey+op.dy*i][op.ex+op.dx*i]=0;
