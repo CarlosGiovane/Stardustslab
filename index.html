@@ -265,7 +265,7 @@ function novoAndar(){
       if(seekerSpawnado || andar<4){ tipo = Math.random()<.5?'failedfur':'olhao'; }
       else { seekerSpawnado = true; }
     }
-    criaturas.push({...sortearLonge(l,[ini,...criaturas],12), tipo, alvo:null, caca:0, para:0, passo:null, fase:Math.random()*9, escutaTimer:5+Math.random()*5});
+    criaturas.push({...sortearLonge(l,[ini,...criaturas],18), tipo, alvo:null, caca:0, para:0, passo:null, fase:Math.random()*9, escutaTimer:5+Math.random()*5});
   }
   fichas=[];
   for(let i=0;i<18;i++) fichas.push(sortearLonge(l,[ini,...maquinas,...fichas],1));
