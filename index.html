@@ -566,7 +566,7 @@ function desenharLoja(){
     const b=document.createElement('button'); b.className='carta';
     b.innerHTML=`<b>${it.nome}</b><small>${it.desc}</small><b>${it.preco} FE</b>`;
     b.disabled=J.novelos<it.preco||!it.pode();
-    b.onclick=()=>{ J.novelos-=it.preco; it.usa(); bip(900,.15); const pg=lerProg(); pg.comprasLoja=(pg.comprasLoja||0)+1; gravarProg(pg); comprouNaLoja=true; desenharLoja() };
+    b.onclick=()=>{ J.novelos-=it.preco; it.usa(); bip(900,.15); const pg=lerProg(); pg.comprasLoja=(pg.comprasLoja||0)+1; gravarProg(pg); comprouNaLoja=true; if(starIgnorada>0){ const falaEl=document.getElementById('lojaFalaStar'); if(falaEl){ falaEl.textContent='".. finalmente!"'; falaEl.style.color='#2ecc71'; } } starIgnorada=0; starFailed=false; desenharLoja() };
     return b;
   }));
 }
