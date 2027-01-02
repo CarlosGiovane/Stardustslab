@@ -186,6 +186,7 @@ const ITENS = [
 
 let escolhido = PERSONAGENS.findIndex(p=>p.inicial), facil = true, somLigado = true, estado = 'menu';
 let mapa, maquinas, criaturas, fichas, novelos, elevador, J, andar, tempo, aviso, avisoT, particulas, teste = null;
+let estrelasTrap = []; // armadilhas da Failed Stardust
 
 /* ---------- salvar ---------- */
 const ler = () => { try { return +localStorage.getItem('pisca-recorde') || 0 } catch { return 0 } };
@@ -284,7 +285,7 @@ function novoAndar(){
     const pos=sortearLonge(l,[ini,...criaturas],18);
     criaturas.push({...pos, tipo:'failedstar', alvo:null, caca:0, para:0, passo:null, fase:Math.random()*9, escutaTimer:0});
   }
-  particulas=[]; teste=null; tempo=0;
+  particulas=[]; teste=null; tempo=0; estrelasTrap=[];
   avisar(tipoAndar==='descanso'?`Floor ${andar}: conserte ${nm} máquinas!`:`Floor ${andar}: conserte ${nm} máquinas!`);
   // Bluey fala quando Reddy está no floor
   if(typeof escolhido!=='undefined' && PERSONAGENS[escolhido]?.id==='reddy' && criaturas.some(c=>c.tipo==='bluey')){
@@ -336,6 +337,26 @@ function proximoPasso(de,ate){
   return null;
 }
 
+function atualizarEstrelasTrap(dt){
+  // Spawn aleatório de estrelas pela Failed Stardust
+  const fs = criaturas.find(c=>c.tipo==='failedstar');
+  if(fs && Math.random()<0.015){ // ~1.5% por frame = algumas por segundo
+    estrelasTrap.push({x:fs.x+(Math.random()-.5)*T*3, y:fs.y+(Math.random()-.5)*T*3, t:8});
+  }
+  estrelasTrap = estrelasTrap.filter(e=>{
+    e.t-=dt;
+    if(e.t<=0) return false;
+    // Colisão com jogador
+    if(Math.hypot(e.x-J.x,e.y-J.y)<22){
+      if(Math.random()<0.01){ machucar(); avisar('⭐ A estrela te machucou!'); }
+      else { J.lento=(J.lento||0)+3; avisar('⭐ Você ficou lento!'); }
+      return false;
+    }
+    return true;
+  });
+  // Aplicar lentidão
+  if(J.lento>0) J.lento-=dt;
+}
 function atualizarCriatura(c,dt,panico){
   // Bluey: lógica especial com Reddy
   if(c.tipo==='bluey'){
@@ -508,7 +529,7 @@ function atualizar(dt){
   }
   const velMult = correndo ? 1.7 : 1;
   if(d>0){
-    const v=J.vel*(J.id==='foguete'&&J.efeito>0?1.6:1)*(J.id==='reddy'&&J.efeito>0?1.3:1)*(J.id==='sally'&&J.efeito>0?1.4:1)*velMult*dt/Math.max(1,d);
+    const v=J.vel*(J.id==='foguete'&&J.efeito>0?1.6:1)*(J.id==='reddy'&&J.efeito>0?1.3:1)*(J.id==='sally'&&J.efeito>0?1.4:1)*(J.lento>0?.8:1)*velMult*dt/Math.max(1,d);
     mover(J,dx*v,dy*v,15);
     if(Math.abs(dx)>=Math.abs(dy)){ J.ang=dx>0?'lado_dir':'lado_esq'; } else { J.ang=dy>0?'frente':'costas'; }
   }
@@ -1192,6 +1213,13 @@ function texto(t,x,y,tam=18,al_='left',cor='#fff'){
 }
 function desenharPainel(W,H){
   marcas(W,H);
+  // Desenhar estrelas armadilha da Failed Stardust
+  if(estrelasTrap) estrelasTrap.forEach(e=>{
+    const p=naTela(e.x,e.y,.5,W,H); if(!p.frente) return;
+    g.save(); g.globalAlpha=Math.min(1,e.t/2);
+    g.fillStyle='#ffe066'; g.font='bold 18px system-ui'; g.textAlign='center';
+    g.fillText('⭐',p.x,p.y); g.restore();
+  });
   desenharSpriteMinty(W,H);
   // Bluey (Giggle Twins) como sprite 2D
   if(criaturas) criaturas.forEach(c=>{
@@ -1324,7 +1352,7 @@ function quadro(agora){
   if(R&&(tela3d.width!==Math.floor(W*Math.min(r,2))||tela3d.height!==Math.floor(H*Math.min(r,2)))){
     R.setPixelRatio(Math.min(r,2)); R.setSize(W,H,false); camera.aspect=W/H; camera.updateProjectionMatrix();
   }
-  if(estado==='jogando') atualizar(dt);
+  if(estado==='jogando'){ atualizar(dt); if(criaturas&&criaturas.some(c=>c.tipo==='failedstar')) atualizarEstrelasTrap(dt); }
   if(J && estado!=='menu' && R){ desenharMundo(W,H); desenharPainel(W,H) }
   const jogando = estado==='jogando'||estado==='pausa';
   document.body.classList.toggle('jogando', jogando);
