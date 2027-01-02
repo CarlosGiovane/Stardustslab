@@ -287,6 +287,7 @@ function novoAndar(){
   }
   particulas=[]; teste=null; tempo=0; estrelasTrap=[];
   avisar(tipoAndar==='descanso'?`Floor ${andar}: conserte ${nm} máquinas!`:`Floor ${andar}: conserte ${nm} máquinas!`);
+  if(starFailed) setTimeout(()=>{ aviso='nas profundezas, ela se esconde..'; avisoT=4; avisoVermelho=true; },1500);
   // Bluey fala quando Reddy está no floor
   if(typeof escolhido!=='undefined' && PERSONAGENS[escolhido]?.id==='reddy' && criaturas.some(c=>c.tipo==='bluey')){
     setTimeout(()=>avisar('💙 i-irmão...?'), 2000);
@@ -410,10 +411,10 @@ function atualizarCriatura(c,dt,panico){
   c.fase+=dt;
   if(c.para>0){ c.para-=dt; return }
   const invisivel = J.id==='gelatina' && J.efeito>0;
-  const alcance = {failedfur:4.5, borrao:5.5, seeker:1.0, olhao:7.5, bluey:3.0, failedstar:6.0}[c.tipo]*T*(facil?.85:1);
+  const alcance = {failedfur:4.5, borrao:5.5, seeker:1.0, olhao:7.5, bluey:3.0, failedstar:999}[c.tipo]*T*(facil?.85:1);
   if(!invisivel && Math.hypot(J.x-c.x,J.y-c.y)<alcance && ve(c,J)){
     if(c.caca<=0) bip(180,.3,'sawtooth',.07);
-    c.caca=facil?1.8:3; c.alvo={x:J.x,y:J.y};
+    c.caca=c.tipo==='failedstar'?5:(facil?1.8:3); c.alvo={x:J.x,y:J.y};
   } else c.caca-=dt;
   if(invisivel) c.caca=0;
   if(!c.alvo || Math.hypot(c.alvo.x-c.x,c.alvo.y-c.y)<8){
@@ -435,7 +436,8 @@ function atualizarCriatura(c,dt,panico){
 
 /* ---------- jogo ---------- */
 const teclas={}; let joy=null, segurandoAcao=false, segurandoCorrida=false;
-const avisar = t => { aviso=t; avisoT=3 };
+let avisoVermelho=false;
+const avisar = t => { aviso=t; avisoT=3; avisoVermelho=false; };
 function brilho(x,y,cor,n=14){
   for(let i=0;i<n;i++){ const a=Math.random()*7, v=40+Math.random()*110; particulas.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.7,cor}) }
 }
@@ -1339,7 +1341,7 @@ function desenharPainel(W,H){
     g.globalAlpha=1;
     texto('👂 Não corra!',W/2,cy2+r*.8,Math.min(16,W/26),'center','#cc88ff');
   }
-  if(avisoT>0) texto(aviso,W/2,112,Math.min(20,W/19),'center','#ffd166');
+  if(avisoT>0) texto(aviso,W/2,112,Math.min(20,W/19),'center',avisoVermelho?'#cc0000':'#ffd166');
   // setas na borda apontando o que falta fazer
   const faltam=maquinas.filter(m=>!m.pronta);
   for(const a of faltam.length?faltam:[elevador]){
