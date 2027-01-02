@@ -540,6 +540,7 @@ function abrirLoja(){
   if(!comprouNaLoja) starIgnorada++;
   else { if(starFailed) starFailed=false; starIgnorada=0; }
   comprouNaLoja=false;
+  $('lojaTitulo').textContent=`Floor ${andar} completo! [${starIgnorada}]`;
   mostrar('tLoja');
   desenharLoja();
   // Atualiza fala diretamente no parágrafo da loja
