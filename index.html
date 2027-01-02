@@ -540,7 +540,7 @@ function abrirLoja(){
   if(!comprouNaLoja) starIgnorada++;
   else { if(starFailed) starFailed=false; starIgnorada=0; }
   comprouNaLoja=false;
-  $('lojaTitulo').textContent=`Floor ${andar} completo! [${starIgnorada}]`;
+  $('lojaTitulo').textContent=starIgnorada>0?`Floor ${andar} completo! [💢${starIgnorada}]`:`Floor ${andar} completo!`;
   mostrar('tLoja');
   desenharLoja();
   // Atualiza fala
@@ -552,7 +552,7 @@ function abrirLoja(){
   setTimeout(()=>{
     const p=document.getElementById('lojaFalaP');
     if(p) p.innerHTML=`<span style="color:#8b0000;font-weight:bold">$tardust:</span> <span style="color:${cor}">${txt}</span>`;
-  }, 50);
+  }, 300);
 }
 function desenharLoja(){
   $('lojaInfo').textContent=`🧶 ${J.novelos} novelos  •  ♥ ${J.vidas}/${J.max}`;
