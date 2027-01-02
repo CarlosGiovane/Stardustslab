@@ -1635,17 +1635,10 @@ function selecionarPers(i){
   escolhido=i; bip(700,.1);
   document.querySelectorAll('.carta').forEach((b,j)=>b.classList.toggle('sel',j===i));
 }
-// Aguarda imagens carregarem antes de iniciar
-const todasImgs = [
-  ...Object.values(MINTY_IMG), ...Object.values(STARDUST_IMG),
-  ...Object.values(PATCH_IMG), ...Object.values(WRIPPY_IMG),
-  ...Object.values(REDDY_IMG), ...Object.values(SALLY_IMG),
-  SEEKER_IMG, FAILEDFUR_IMG, FAILEDSTAR_IMG
-];
-let loaded=0;
-function iniciar(){ try{ menu(); } catch(e){ console.error('Erro no menu:',e); } requestAnimationFrame(quadro); }
-todasImgs.forEach(img=>{ if(img.complete) { loaded++; if(loaded>=todasImgs.length) iniciar(); } else { img.onload=img.onerror=()=>{ loaded++; if(loaded>=todasImgs.length) iniciar(); }; } });
-if(loaded>=todasImgs.length) iniciar();
+try{ menu(); } catch(e){ console.error('Erro no menu:',e); }
+// Recarrega cartas após imagens externas carregarem
+setTimeout(()=>{ try{ menu(); } catch(e){} }, 1500);
+requestAnimationFrame(quadro);
 </script>
 </body>
 </html>
