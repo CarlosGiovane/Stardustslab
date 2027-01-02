@@ -537,19 +537,21 @@ let starIgnorada=0, comprouNaLoja=false, starFailed=false, avisoVermelho=false;
 function abrirLoja(){
   estado='loja'; melodia([523,784,1047,1319]);
   $('lojaTitulo').textContent=`Floor ${andar} completo!`;
-  desenharLoja(); mostrar('tLoja');
-  // Fala da Stardust
   if(!comprouNaLoja) starIgnorada++;
-  else { if(starFailed){ starFailed=false; } starIgnorada=0; }
+  else { if(starFailed) starFailed=false; starIgnorada=0; }
   comprouNaLoja=false;
-  const falaEl=document.getElementById('lojaFalaStar');
-  if(falaEl){
+  desenharLoja(); mostrar('tLoja');
+  function atualizarFala(){
+    const falaEl=document.getElementById('lojaFalaStar');
+    if(!falaEl) return;
     if(starIgnorada>=4){ falaEl.textContent='"..."'; falaEl.style.color='#888'; if(Math.random()<0.5) starFailed=true; }
     else if(starIgnorada===3){ falaEl.textContent='"...você vai se arrepender disso."'; falaEl.style.color='#c0392b'; }
     else if(starIgnorada===2){ falaEl.textContent='"...você tá me ignorando?.."'; falaEl.style.color='#e67e22'; }
     else if(starIgnorada===1){ falaEl.textContent='"..oi? Quer comprar?"'; falaEl.style.color='#f39c12'; }
     else { falaEl.textContent='"oi-heh! Quer comprar algo?"'; falaEl.style.color='#ff8fa3'; }
   }
+  atualizarFala();
+  setTimeout(atualizarFala, 100);
 }
 function desenharLoja(){
   $('lojaInfo').textContent=`🧶 ${J.novelos} novelos  •  ♥ ${J.vidas}/${J.max}`;
