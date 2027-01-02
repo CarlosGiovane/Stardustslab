@@ -540,7 +540,8 @@ function abrirLoja(){
   if(!comprouNaLoja) starIgnorada++;
   else { if(starFailed) starFailed=false; starIgnorada=0; }
   comprouNaLoja=false;
-  desenharLoja(); mostrar('tLoja');
+  mostrar('tLoja');
+  desenharLoja();
   // Atualiza fala diretamente no parágrafo da loja
   const falas = [
     [0, '"oi-heh! Quer comprar algo?"', '#ff8fa3'],
