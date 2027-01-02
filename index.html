@@ -71,7 +71,7 @@
     <button class="carta sel" onclick="selecionarPers(2)"><b>Wrippy</b><small>♥♥♥<br>2❤: extrai melhor. 1❤: mais veloz.</small></button>
     <button class="carta" onclick="selecionarPers(3)"><b>Reddy</b><small>♥♥♥♥<br>50%: meia máquina. 50%: +30% vel!</small></button>
     <button class="carta" onclick="selecionarPers(4)"><b>$tardust</b><small>♥<br>Personagem secreto</small></button>
-    <button class="carta" onclick="selecionarPers(5)"><b>Sally</b><small>♥♥<br>Personagem secreto</small></button>
+    <button class="carta" onclick="selecionarPers(5)"><b><span style="color:#c0392b">$ally</span></b><small>♥♥<br>Personagem secreto</small></button>
   </div>
   <div>
     <button class="botao" id="bJogar">JOGAR</button>
@@ -1399,7 +1399,7 @@ function menu(){
       else{ brinquedo(p.id,p.cor,35,35,0,x) }
     } else { brinquedo(p.id,p.cor,35,35,0,x) }
     c.style.cssText='width:70px;height:64px';
-    b.append(c); const nomeExib2=p.id==='stardust'?'<span style="color:#8b0000;font-weight:bold">$tardust</span>':p.nome;
+    b.append(c); const nomeExib2=p.id==='stardust'?'<span style="color:#8b0000;font-weight:bold">$tardust</span>':p.id==='sally'?'<span style="color:#c0392b;font-weight:bold">$ally</span>':p.nome;
     const infoExib2=p.desbloqueado?'♥'.repeat(p.vidas)+'<br>'+p.desc:(p.reqDesc||'Personagem secreto');
     b.insertAdjacentHTML('beforeend',`<b>${p.desbloqueado?nomeExib2:nomeExib2}</b><small>${infoExib2}</small>`);
     b.onclick=()=>{
