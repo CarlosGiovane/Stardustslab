@@ -393,8 +393,8 @@ function atualizarCriatura(c,dt,panico){
   if(!c.alvo || Math.hypot(c.alvo.x-c.x,c.alvo.y-c.y)<8){
     const l=livres(); c.alvo=centro(...l[al(l.length)]); c.passo=null;
   }
-  // Inundação da Sally: todos os monstros podem se afogar
-  if(J.id==='sally' && J.efeito>0){
+  // Inundação da Sally: todos menos o Bluey podem se afogar
+  if(J.id==='sally' && J.efeito>0 && c.tipo!=='bluey'){
     if(Math.random()<0.10*dt){ criaturas.splice(criaturas.indexOf(c),1); brilho(c.x,c.y,'#29b6f6',20); return; }
   }
   let v = {failedfur:75, borrao:100, seeker:145, olhao:82, bluey:160}[c.tipo] * (facil?.82:1) * (1+Math.min(andar-1,8)*.025);
