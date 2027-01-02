@@ -544,7 +544,7 @@ function abrirLoja(){
   comprouNaLoja=false;
   const falaEl=document.getElementById('lojaFalaStar');
   if(falaEl){
-    if(starIgnorada>=4){ falaEl.textContent='"..."'; falaEl.style.color='#888'; }
+    if(starIgnorada>=4){ falaEl.textContent='"..."'; falaEl.style.color='#888'; if(Math.random()<0.5) starFailed=true; }
     else if(starIgnorada===3){ falaEl.textContent='"...você vai se arrepender disso."'; falaEl.style.color='#c0392b'; }
     else if(starIgnorada===2){ falaEl.textContent='"...você tá me ignorando?.."'; falaEl.style.color='#e67e22'; }
     else if(starIgnorada===1){ falaEl.textContent='"..oi? Quer comprar?"'; falaEl.style.color='#f39c12'; }
@@ -557,7 +557,7 @@ function desenharLoja(){
     const b=document.createElement('button'); b.className='carta';
     b.innerHTML=`<b>${it.nome}</b><small>${it.desc}</small><b>${it.preco} FE</b>`;
     b.disabled=J.novelos<it.preco||!it.pode();
-    b.onclick=()=>{ J.novelos-=it.preco; it.usa(); bip(900,.15); const pg=lerProg(); pg.comprasLoja=(pg.comprasLoja||0)+1; gravarProg(pg); comprouNaLoja=true; const fEl=document.getElementById('lojaFalaStar'); if(fEl&&starIgnorada>0){fEl.textContent='".. finalmente!"';fEl.style.color='#2ecc71';} starIgnorada=0; desenharLoja() };
+    b.onclick=()=>{ J.novelos-=it.preco; it.usa(); bip(900,.15); const pg=lerProg(); pg.comprasLoja=(pg.comprasLoja||0)+1; gravarProg(pg); comprouNaLoja=true; const fEl=document.getElementById('lojaFalaStar'); if(fEl){ if(starFailed){fEl.textContent='"...vamos ignorar isso, okay?"';fEl.style.color='#9b59b6';starFailed=false;} else if(starIgnorada>0){fEl.textContent='".. finalmente!"';fEl.style.color='#2ecc71';} } starIgnorada=0; desenharLoja() };
     return b;
   }));
 }
