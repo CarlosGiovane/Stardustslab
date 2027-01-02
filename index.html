@@ -543,21 +543,16 @@ function abrirLoja(){
   $('lojaTitulo').textContent=`Floor ${andar} completo! [${starIgnorada}]`;
   mostrar('tLoja');
   desenharLoja();
-  // Atualiza fala diretamente no parágrafo da loja
-  const falas = [
-    [0, '"oi-heh! Quer comprar algo?"', '#ff8fa3'],
-    [1, '"..oi? Quer comprar?"', '#f39c12'],
-    [2, '"...você tá me ignorando?.."', '#e67e22'],
-    [3, '"...você vai se arrepender disso."', '#c0392b'],
-  ];
+  // Atualiza fala
   let txt='"oi-heh! Quer comprar algo?"', cor='#ff8fa3';
   if(starIgnorada>=4){ txt='"..."'; cor='#888'; if(Math.random()<0.5) starFailed=true; }
-  else { const f=falas.find(f=>f[0]===starIgnorada); if(f){txt=f[1];cor=f[2];} }
-  // Tenta múltiplas formas de encontrar o elemento
-  ['lojaFalaStar'].forEach(id=>{
-    const el=document.getElementById(id)||document.querySelector('#'+id);
+  else if(starIgnorada===3){ txt='"...você vai se arrepender disso."'; cor='#c0392b'; }
+  else if(starIgnorada===2){ txt='"...você tá me ignorando?.."'; cor='#e67e22'; }
+  else if(starIgnorada===1){ txt='"..oi? Quer comprar?"'; cor='#f39c12'; }
+  setTimeout(()=>{
+    const el=document.getElementById('lojaFalaStar');
     if(el){ el.textContent=txt; el.style.color=cor; }
-  });
+  }, 50);
 }
 function desenharLoja(){
   $('lojaInfo').textContent=`🧶 ${J.novelos} novelos  •  ♥ ${J.vidas}/${J.max}`;
