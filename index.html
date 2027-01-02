@@ -543,7 +543,8 @@ function abrirLoja(){
   desenharLoja(); mostrar('tLoja');
   function atualizarFala(){
     const falaEl=document.getElementById('lojaFalaStar');
-    if(!falaEl) return;
+    if(!falaEl){ console.warn('lojaFalaStar não encontrado! starIgnorada='+starIgnorada); return; }
+    console.log('Fala: starIgnorada='+starIgnorada+' starFailed='+starFailed);
     if(starIgnorada>=4){ falaEl.textContent='"..."'; falaEl.style.color='#888'; if(Math.random()<0.5) starFailed=true; }
     else if(starIgnorada===3){ falaEl.textContent='"...você vai se arrepender disso."'; falaEl.style.color='#c0392b'; }
     else if(starIgnorada===2){ falaEl.textContent='"...você tá me ignorando?.."'; falaEl.style.color='#e67e22'; }
