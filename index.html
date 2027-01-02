@@ -402,7 +402,7 @@ function atualizarCriatura(c,dt,panico){
   if(J.id==='sally' && J.efeito>0 && c.tipo!=='bluey' && c.tipo!=='failedstar'){
     if(Math.random()<0.10*dt){ criaturas.splice(criaturas.indexOf(c),1); brilho(c.x,c.y,'#29b6f6',20); return; }
   }
-  let v = {failedfur:75, borrao:100, seeker:145, olhao:82, bluey:160, failedstar:180}[c.tipo] * (facil?.82:1) * (1+Math.min(andar-1,8)*.025);
+  let v = {failedfur:75, borrao:100, seeker:145, olhao:82, bluey:160, failedstar:120}[c.tipo] * (facil?.82:1) * (1+Math.min(andar-1,8)*.025);
   if(J.id==='sally' && J.efeito>0) v*=0.3; // todos ficam lentos na água
   if(c.caca>0) v*=1.18;
   if(panico) v*=1.12;
@@ -542,7 +542,10 @@ function atualizar(dt){
   const panico=maquinas.every(a=>a.pronta);
   for(const c of criaturas){
     atualizarCriatura(c,dt,panico);
-    if(c.para<=0 && !(J.id==='minty'&&J.efeito>0) && !(c.tipo==='bluey'&&(c.abraco>0||c.seguindo)) && Math.hypot(c.x-J.x,c.y-J.y)<28) machucar();
+    if(c.para<=0 && !(J.id==='minty'&&J.efeito>0) && !(c.tipo==='bluey'&&(c.abraco>0||c.seguindo)) && Math.hypot(c.x-J.x,c.y-J.y)<28){
+      if(c.tipo==='failedstar'){ J.vidas=0; machucar(); } // morte instantânea
+      else machucar();
+    }
   }
   particulas=particulas.filter(p=>(p.t-=dt)>0);
   particulas.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt});
