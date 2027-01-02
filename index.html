@@ -596,6 +596,16 @@ function abrirLoja(){
   }
   comprouNaLoja=false;
   desenharLoja(); mostrar('tLoja');
+  // Garante que a fala aparece após mostrar a tela
+  const falaEl2=document.getElementById('lojaFalaStar');
+  if(falaEl2 && !comprouNaLoja){
+    if(starFailed&&starIgnorada===0){ falaEl2.textContent='"...vamos ignorar isso, okay?"'; falaEl2.style.color='#9b59b6'; }
+    else if(starIgnorada>3){ falaEl2.textContent='"..."'; falaEl2.style.color='#888'; }
+    else if(starIgnorada===3){ falaEl2.textContent='"...você vai se arrepender disso."'; falaEl2.style.color='#c0392b'; }
+    else if(starIgnorada===2){ falaEl2.textContent='"...você tá me ignorando?.."'; falaEl2.style.color='#e67e22'; }
+    else if(starIgnorada===1){ falaEl2.textContent='"..oi? Quer comprar?"'; falaEl2.style.color='#f39c12'; }
+    else { falaEl2.textContent='"oi-heh! Quer comprar algo?"'; falaEl2.style.color='#ff8fa3'; }
+  }
 }
 function desenharLoja(){
   $('lojaInfo').textContent=`🧶 ${J.novelos} novelos  •  ♥ ${J.vidas}/${J.max}`;
