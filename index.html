@@ -672,7 +672,7 @@ function modeloElevador(){
 
 /* objetos fixos e reaproveitados */
 const nivel=new THREE.Group(); cena.add(nivel);
-let feitoPara=null, heroi=null, escudo3d, elev3d, maqs3d, crias3d, fichas3d, novelos3d=[], parts3d=[];
+let feitoPara=null, heroi=null, escudo3d, elev3d, maqs3d, crias3d, fichas3d, novelos3d=[], parts3d=[], agua3d=null;
 function texturaChao(tipo){
   const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
   if(tipo==='descanso'){
@@ -1038,6 +1038,10 @@ function montarNivel(){
   heroi=modeloBrinquedo(J.id,J.cor); heroi.scale.setScalar(1.05); nivel.add(heroi);
   escudo3d=new THREE.Mesh(esfera(.6),mat('#8fd3ff',{transparent:true,opacity:.28,depthWrite:false})); nivel.add(escudo3d);
   elev3d=modeloElevador(); elev3d.position.set(elevador.x/T,0,elevador.y/T); nivel.add(elev3d);
+  // Plano de água para habilidade da Sally
+  const matAgua=new THREE.MeshStandardMaterial({color:0x29b6f6,transparent:true,opacity:.4,roughness:.1,metalness:.2});
+  agua3d=new THREE.Mesh(new THREE.PlaneGeometry(COLS,LINS),matAgua);
+  agua3d.rotation.x=-Math.PI/2; agua3d.position.set(COLS/2,.25,LINS/2); agua3d.visible=false; nivel.add(agua3d);
   maqs3d=maquinas.map(m=>{ const o=modeloMaquina(); o.position.set(m.x/T,0,m.y/T); nivel.add(o); return o });
   crias3d=criaturas.map(c=>{ const o=modeloCriatura(c.tipo); nivel.add(o); return o });
   fichas3d=new Map(fichas.map(f=>{ const o=new THREE.Mesh(geoFicha,matFicha); o.position.set(f.x/T,.3,f.y/T); o.rotation.x=Math.PI/2; o.castShadow=true; nivel.add(o); return [f,o] }));
@@ -1063,6 +1067,7 @@ function desenharMundo(W,H){
   heroi.rotation.y += (((J.andando?J.ang*.55:0))-heroi.rotation.y)*.2;
   if(heroi.userData.chama) heroi.userData.chama.scale.y = J.efeito>0?2:1+Math.sin(tempo*20)*.2;
   escudo3d.visible=J.escudo; escudo3d.position.set(jx,.45,jz);
+  if(agua3d) agua3d.visible = J.id==='sally' && J.efeito>0;
 
   const aberto=maquinas.every(m=>m.pronta), e=elev3d.userData;
   e.portas.forEach((p,i)=>{ const alvo=(i?1:-1)*(aberto?.68:.245); p.position.x+=(alvo-p.position.x)*.1; p.scale.x=aberto?.4:1 });
