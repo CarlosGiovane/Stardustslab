@@ -1243,6 +1243,7 @@ function desenharPainel(W,H){
   g.fillText('STAMINA',W-14,scorY+scorH+12);
   texto(`Floor ${andar}   ⚙ ${maquinas.filter(m=>m.pronta).length}/${maquinas.length}   🧶 ${J.novelos}`,12,56,16);
   texto(J.cd>0?`${J.habilidade}: ${Math.ceil(J.cd)}s`:`${J.habilidade}: pronto (Q)`,12,80,16,'left',J.cd>0?'#b9add8':'#7ee8a2');
+  if(J.id==='sally'&&J.efeito>0) texto(`🌊 Inundação: ${Math.ceil(J.efeito)}s`,12,100,14,'left','#29b6f6');
   // Olho transparente do Seeker ouvindo
   if(criaturas&&criaturas.some(c=>c.tipo==='seeker'&&c.escuta)){
     const al=.15+Math.sin(tempo*3)*.05;
