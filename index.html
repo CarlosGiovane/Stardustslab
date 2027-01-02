@@ -578,6 +578,10 @@ let starIgnorada=0, starFailed=false, comprouNaLoja=false;
 function abrirLoja(){
   estado='loja'; melodia([523,784,1047,1319]);
   $('lojaTitulo').textContent=`Floor ${andar} completo!`;
+  // Incrementa contador aqui (antes de mostrar a fala)
+  if(!comprouNaLoja) starIgnorada++;
+  else { if(starIgnorada>0){ const fEl=document.getElementById('lojaFalaStar'); if(fEl){ fEl.textContent='".. finalmente!"'; fEl.style.color='#2ecc71'; } } starIgnorada=0; }
+  comprouNaLoja=false;
   // Fala da Stardust baseada no contador
   const falaEl=document.getElementById('lojaFalaStar');
   if(falaEl){
@@ -1473,10 +1477,6 @@ botao('bProximo',()=>{
     if(p.id==='pipoca') ok=ok&&(prog.comprasLoja||0)>=3;
     if(ok&&!desbloq.includes(p.id)){ desbloq.push(p.id); p.desbloqueado=true; gravarDesbloq(desbloq); feGlobal-=p.precoFE; gravarFE(feGlobal); avisar(`${p.nome} desbloqueado! 🎉`); }
   }
-  // Verifica se comprou algo neste floor
-  if(comprouNaLoja) starIgnorada=0;
-  else starIgnorada++;
-  comprouNaLoja=false;
   // 50% chance de Failed Stardust aparecer se ignorou 3+ vezes
   if(starIgnorada>=3 && Math.random()<0.5) starFailed=true;
   soltarTudo(); novoAndar(); estado='jogando'; mostrar(null);
