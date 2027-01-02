@@ -578,20 +578,23 @@ let starIgnorada=0, starFailed=false, comprouNaLoja=false;
 function abrirLoja(){
   estado='loja'; melodia([523,784,1047,1319]);
   $('lojaTitulo').textContent=`Floor ${andar} completo!`;
-  // Incrementa contador aqui (antes de mostrar a fala)
-  if(!comprouNaLoja) starIgnorada++;
-  else { if(starIgnorada>0){ const fEl=document.getElementById('lojaFalaStar'); if(fEl){ fEl.textContent='".. finalmente!"'; fEl.style.color='#2ecc71'; } } starIgnorada=0; }
-  comprouNaLoja=false;
   // Fala da Stardust baseada no contador
   const falaEl=document.getElementById('lojaFalaStar');
-  if(falaEl){
-    if(starFailed){ falaEl.textContent='"...vamos ignorar isso, okay?"'; falaEl.style.color='#9b59b6'; starIgnorada=0; starFailed=false; }
-    else if(starIgnorada>3){ falaEl.textContent='"..."'; falaEl.style.color='#888'; }
-    else if(starIgnorada===3){ falaEl.textContent='"...você vai se arrepender disso."'; falaEl.style.color='#c0392b'; }
-    else if(starIgnorada===2){ falaEl.textContent='"...você tá me ignorando?.."'; falaEl.style.color='#e67e22'; }
-    else if(starIgnorada===1){ falaEl.textContent='"..oi? Quer comprar?"'; falaEl.style.color='#f39c12'; }
-    else { falaEl.textContent='"oi-heh! Quer comprar algo?"'; falaEl.style.color='#ff8fa3'; }
+  if(comprouNaLoja){
+    if(falaEl&&starIgnorada>0){ falaEl.textContent='".. finalmente!"'; falaEl.style.color='#2ecc71'; }
+    else if(falaEl){ falaEl.textContent='"oi-heh! Quer comprar algo?"'; falaEl.style.color='#ff8fa3'; }
+    starIgnorada=0;
+  } else {
+    starIgnorada++;
+    if(falaEl){
+      if(starFailed){ falaEl.textContent='"...vamos ignorar isso, okay?"'; falaEl.style.color='#9b59b6'; starIgnorada=0; starFailed=false; }
+      else if(starIgnorada>3){ falaEl.textContent='"..."'; falaEl.style.color='#888'; }
+      else if(starIgnorada===3){ falaEl.textContent='"...você vai se arrepender disso."'; falaEl.style.color='#c0392b'; }
+      else if(starIgnorada===2){ falaEl.textContent='"...você tá me ignorando?.."'; falaEl.style.color='#e67e22'; }
+      else if(starIgnorada===1){ falaEl.textContent='"..oi? Quer comprar?"'; falaEl.style.color='#f39c12'; }
+    }
   }
+  comprouNaLoja=false;
   desenharLoja(); mostrar('tLoja');
 }
 function desenharLoja(){
